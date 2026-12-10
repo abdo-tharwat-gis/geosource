@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a111c" />
+  <meta name="description" content="GeoSource — بوابة موحدة لأفضل مصادر البيانات الجغرافية والاستشعار عن بعد والخرائط." />
+  <title>GeoSource — GIS Data Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="GeoSource home">
+      <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5 34 11.5v17L20 36.5 6 28.5v-17L20 3.5Z"/><path d="m6.5 12 13.5 8 13.5-8M20 20v16M13 7.5l14 8v9L13 16.5v-9Z"/></svg></span>
+      <span class="brand-text"><b>GEO<span>SOURCE</span></b><small>GIS DATA GATEWAY</small></span>
+    </a>
+    <nav class="topnav" aria-label="القائمة الرئيسية">
+      <a href="#catalog">المكتبة</a><a href="#egypt">مصادر مصر</a><a href="#workflow">طريقة الاستخدام</a><a href="https://github.com/abdo-tharwat-gis/geosource" target="_blank" rel="noopener noreferrer">ملفات المشروع</a>
+    </nav>
+    <div class="top-actions"><span class="live-dot"></span><span class="status-text">كتالوج المصادر</span><button id="themeToggle" class="icon-button" title="تغيير المظهر" aria-label="تغيير المظهر">◐</button></div>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> THE SPATIAL DATA DESK <span class="eyebrow-pill">BETA 0.1</span></div>
+        <h1>كل بيانات الأرض،<br /><em>في مكان واحد.</em></h1>
+        <p class="hero-lead">بوابة عملية للباحثين والمتخصصين في GIS والاستشعار عن بُعد. اكتشف البيانات، افهم دقتها وشروطها، وانتقل مباشرة إلى أفضل مصدر متاح.</p>
+        <div class="hero-search" role="search">
+          <span class="search-symbol">⌕</span><input id="heroSearch" type="search" placeholder="ابحث عن مرئيات، DEM، سكان، أمطار، جيولوجيا..." aria-label="ابحث في مصادر البيانات" />
+          <kbd>ENTER</kbd>
+        </div>
+        <div class="hero-quick"><span>الأكثر طلبًا:</span><button data-query="Sentinel">Sentinel‑2</button><button data-query="DEM">DEM</button><button data-query="Population">Population</button><button data-query="CHIRPS">CHIRPS</button></div>
+      </div>
+      <div class="hero-visual" aria-label="رسم توضيحي لشبكة بيانات مكانية">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="globe"><div class="globe-lat"></div><div class="globe-lon"></div><div class="globe-land land-one"></div><div class="globe-land land-two"></div><div class="globe-pin pin-one"></div><div class="globe-pin pin-two"></div><div class="globe-pin pin-three"></div></div>
+        <div class="float-tag tag-sat"><span>◈</span> EARTH OBSERVATION</div><div class="float-tag tag-grid"><span>▦</span> SPATIAL DATABASE</div>
+        <div class="coord coord-top">31° 12′ N &nbsp; 29° 55′ E</div><div class="coord coord-bottom">WGS 84 / EPSG:4326</div>
+      </div>
+    </section>
+
+    <section class="stats shell" aria-label="إحصائيات الكتالوج">
+      <div class="stat"><strong id="sourceCount">—</strong><span>مصدر بيانات</span></div><div class="stat"><strong id="categoryCount">—</strong><span>مجالات جغرافية</span></div><div class="stat"><strong>Global + EG</strong><span>تغطية عالمية ومصرية</span></div><div class="stat"><strong>01</strong><span>بوابة بحث موحدة</span></div>
+    </section>
+
+    <section class="catalog-section shell" id="catalog">
+      <div class="section-head">
+        <div><div class="section-kicker">DATA DIRECTORY / 01</div><h2>مكتبة المصادر</h2><p>اختار المجال، وقارن المصدر قبل ما تبدأ التحميل.</p></div>
+        <div class="catalog-tools"><label class="compact-search"><span>⌕</span><input id="catalogSearch" type="search" placeholder="ابحث باسم المصدر أو نوع البيانات" /></label><select id="sortSelect" aria-label="ترتيب النتائج"><option value="priority">الأفضل أولًا</option><option value="az">الاسم أ–ي</option><option value="category">حسب المجال</option></select></div>
+      </div>
+      <div class="filter-layout">
+        <aside class="filters">
+          <div class="filter-title">تصفية النتائج <button id="resetFilters">إعادة ضبط</button></div>
+          <div class="filter-group"><label>النطاق الجغرافي</label><div class="radio-stack"><label><input type="radio" name="region" value="all" checked /> الكل</label><label><input type="radio" name="region" value="مصر" /> مصادر مصر</label><label><input type="radio" name="region" value="عالمي" /> عالمي</label></div></div>
+          <div class="filter-group"><label>طريقة الوصول</label><label class="checkline"><input type="checkbox" name="access" value="download" /><span>تنزيل ملفات</span></label><label class="checkline"><input type="checkbox" name="access" value="api" /><span>API / خدمات</span></label><label class="checkline"><input type="checkbox" name="access" value="portal" /><span>بوابة بحث وتنزيل</span></label><label class="checkline"><input type="checkbox" name="access" value="viewer" /><span>عرض / استكشاف</span></label><label class="checkline"><input type="checkbox" name="access" value="request" /><span>طلب بيانات</span></label></div>
+          <div class="filter-group"><label>قوائمك</label><label class="checkline"><input type="checkbox" id="favoritesOnly" /><span>المفضلة فقط <b id="favCount">0</b></span></label></div>
+          <div class="filter-note"><span>ⓘ</span><p>كلمة «مجاني» لا تعني دائمًا أن البيانات قابلة لإعادة النشر أو الاستخدام التجاري. افتح بطاقة المصدر وراجع الترخيص.</p></div>
+        </aside>
+        <div class="results-area">
+          <div class="category-strip" id="categoryStrip" aria-label="مجالات البيانات"></div>
+          <div class="results-bar"><span id="resultsLabel">جاري تحميل المصادر...</span><div class="view-switch"><button class="active" data-view="grid" aria-label="عرض شبكي">▦</button><button data-view="list" aria-label="عرض قائمة">☷</button></div></div>
+          <div id="sourceGrid" class="source-grid" aria-live="polite"></div>
+          <div id="emptyState" class="empty-state" hidden><span>⌕</span><h3>مفيش نتائج مطابقة</h3><p>جرّب كلمة بحث مختلفة أو الغِ بعض الفلاتر.</p><button id="emptyReset">إظهار كل المصادر</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="egypt-section" id="egypt">
+      <div class="shell egypt-inner">
+        <div class="egypt-copy"><div class="section-kicker">EGYPT NATIONAL GEOSPATIAL DATA / 02</div><h2>مصر أولًا.<br /><em>بيانات محلية بمصدرها.</em></h2><p>مركز وطني لاكتشاف بيانات مصر: التعداد والسكان، محطات الأرصاد، الخرائط الطبوغرافية والكادسترالية، GNSS، الجيولوجيا، المياه، الزراعة والبيئة. مع تمييز ما يمكن تنزيله وما يحتاج طلبًا رسميًا.</p><a class="text-link" href="#catalog" id="egyptExplore">استعراض كل مصادر مصر في المكتبة <span>↗</span></a></div>
+        <div class="egypt-cards" id="egyptCards" aria-label="مصادر مصر المميزة"></div><a class="text-link" href="egypt-stations.html" style="grid-column:2;justify-self:start;margin-top:10px">استعراض فهرس 55 محطة أمطار مصرية وتصديرها CSV ↗</a>
+      </div>
+    </section>
+
+    <section class="workflow shell" id="workflow">
+      <div class="section-head"><div><div class="section-kicker">RESEARCH WORKFLOW / 03</div><h2>اختار المصدر الصح قبل التحليل</h2><p>ثلاث خطوات تقلل احتمالات اختيار Dataset غير مناسب.</p></div></div>
+      <div class="workflow-grid"><article><span>01</span><h3>حدد نوع المنتج</h3><p>مرئية خام، انعكاس سطحي، DEM، شبكة سكان، حدود إدارية أو قياسات مناخية.</p></article><article><span>02</span><h3>راجع الجودة والملاءمة</h3><p>الدقة المكانية والزمنية، السنة، المقياس، التغطية، QA، والمنهجية.</p></article><article><span>03</span><h3>افهم الترخيص</h3><p>نزّل أو استخدم API، وسجل الإسناد والقيود قبل إدخال البيانات في مشروعك.</p></article></div>
+    </section>
+
+    <section class="callout shell"><div class="callout-icon">✳</div><div><h2>المكتبة دي نقطة الوصول، مش نهاية الشغل.</h2><p>الخطوة التالية في المنتج الكامل: بحث جغرافي حسب AOI، فحص توفر البيانات زمنيًا، مقارنة الدقة، ثم فتح رابط التنزيل المناسب أو إرسال الطلب إلى مزود البيانات.</p></div><a href="https://github.com/abdo-tharwat-gis/geosource" class="outline-link" target="_blank" rel="noopener noreferrer">ملفات المشروع على GitHub <span>↗</span></a></section>
+  </main>
+
+  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 40 40"><path d="M20 3.5 34 11.5v17L20 36.5 6 28.5v-17L20 3.5Z"/><path d="m6.5 12 13.5 8 13.5-8M20 20v16M13 7.5l14 8v9L13 16.5v-9Z"/></svg></span><span class="brand-text"><b>GEO<span>SOURCE</span></b><small>GIS DATA GATEWAY</small></span></a><p>كتالوج مستقل للوصول إلى مصادر البيانات الجغرافية. حقوق البيانات لأصحابها وناشريها.</p><span class="footer-version">CATALOG BUILD · 10 DEC 2026 · EGYPT EXPANSION</span></div></footer>
+
+  <dialog id="detailDialog" class="detail-dialog"><button class="dialog-close" id="dialogClose" aria-label="إغلاق">×</button><div id="detailContent"></div></dialog>
+  <script src="app.js" defer></script>
+</body>
+</html>
