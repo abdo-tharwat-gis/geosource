@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a111c" />
+  <title>Egypt Rainfall Stations — GeoSource</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .stations-shell{max-width:1120px;margin:auto;padding:48px 24px 80px}.stations-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}.stations-head h1{font-size:32px;margin:8px 0}.stations-head p{max-width:680px;color:var(--muted);font-size:13px;line-height:1.9}.stations-actions{display:flex;gap:8px;flex-wrap:wrap}.station-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--text);border-radius:8px;padding:10px 13px;font-size:11px;text-decoration:none;cursor:pointer}.station-btn.primary{background:var(--accent);color:#06141a;border-color:var(--accent);font-weight:700}.station-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.station-metric{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.station-metric b{display:block;font:700 22px Inter,sans-serif;color:var(--accent);margin-bottom:3px}.station-metric span{font-size:10px;color:var(--muted)}.station-warning{border:1px solid rgba(245,188,94,.28);background:rgba(245,188,94,.07);border-radius:9px;padding:13px 15px;color:var(--muted);font-size:11px;line-height:1.9;margin-bottom:18px}.station-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.station-tools input{max-width:460px;width:100%;height:40px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px;color:var(--text);outline:0}.station-count{font-size:11px;color:var(--muted)}.station-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.station-table{border-collapse:collapse;width:100%;min-width:560px}.station-table th,.station-table td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--line);font-size:11px}.station-table th{color:var(--muted);font-weight:600;background:var(--surface-2)}.station-table td:nth-child(2),.station-table td:nth-child(3){font:500 11px Inter,sans-serif;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}.station-table tr:last-child td{border-bottom:0}.station-table tbody tr:hover{background:var(--accent-soft)}.station-table a{color:var(--accent);text-decoration:none}.station-empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+    @media(max-width:700px){.stations-shell{padding:35px 15px 60px}.stations-head{display:block}.stations-actions{margin-top:15px}.stations-head h1{font-size:26px}.station-metrics{gap:6px}.station-metric{padding:12px}.station-metric b{font-size:18px}.station-metric span{font-size:9px}.station-tools{display:block}.station-count{display:block;margin-top:9px}}
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="GeoSource home"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5 34 11.5v17L20 36.5 6 28.5v-17L20 3.5Z"/><path d="m6.5 12 13.5 8 13.5-8M20 20v16M13 7.5l14 8v9L13 16.5v-9Z"/></svg></span><span class="brand-text"><b>GEO<span>SOURCE</span></b><small>GIS DATA GATEWAY</small></span></a>
+    <nav class="topnav"><a href="index.html#catalog">المكتبة</a><a href="index.html#egypt">مصادر مصر</a></nav>
+    <div class="top-actions"><span class="live-dot"></span><span class="status-text">Egypt rainfall stations</span></div>
+  </header>
+  <main class="stations-shell">
+    <div class="stations-head">
+      <div><div class="section-kicker">EGYPT OBSERVATION NETWORK / CPC-UNIFIED</div><h1>فهرس محطات الأمطار المصرية</h1><p>قائمة المحطات التي يعرضها فهرس CPC-Unified لمصر، مع الإحداثيات المنشورة. استخدمها كنقطة بداية للعثور على سجلات الأمطار اليومية، ثم افحص CSV الخاص بكل محطة قبل التحليل.</p></div>
+      <div class="stations-actions"><a class="station-btn" href="index.html">العودة إلى GeoSource</a><button class="station-btn primary" id="exportCsv">تصدير CSV</button><a class="station-btn" href="https://acmad.org/rcc/data/cpc-unified/egypt/" target="_blank" rel="noopener noreferrer">فتح مصدر البيانات ↗</a></div>
+    </div>
+    <div class="station-metrics"><div class="station-metric"><b id="stationTotal">—</b><span>محطة ظاهرة في الفهرس وقت المراجعة</span></div><div class="station-metric"><b>1980–2026</b><span>نطاق السنوات المعروض في صفحة المصدر؛ تحقق من كل محطة</span></div><div class="station-metric"><b>Daily CSV</b><span>صيغة تنزيل سلسلة الأمطار اليومية من المصدر</span></div></div>
+    <div class="station-warning"><b>ملاحظة منهجية:</b> هذا فهرس مواقع للمحطات وليس قاعدة قياسات مكتملة. وجود المحطة لا يعني أن كل الأيام أو السنوات متاحة، ولا أن السلسلة خالية من القيم المفقودة. راجع الوحدات، والقيم المفقودة، وأعلام الجودة، وتاريخ آخر تحديث داخل ملف المحطة الأصلي.</div>
+    <div class="station-tools"><input id="stationSearch" type="search" placeholder="ابحث باسم المحطة: Cairo, Aswan, Tanta..." aria-label="البحث في المحطات" /><span class="station-count" id="stationCount">جارٍ تحميل المحطات...</span></div>
+    <div class="station-table-wrap"><table class="station-table"><thead><tr><th>#</th><th>المحطة</th><th>Latitude</th><th>Longitude</th><th>المصدر</th></tr></thead><tbody id="stationRows"><tr><td colspan="5" class="station-empty">جارٍ تحميل البيانات...</td></tr></tbody></table></div>
+  </main>
+  <script>
+    const SOURCE_URL = 'https://acmad.org/rcc/data/cpc-unified/egypt/';
+    let stationData = [];
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function draw() {
+      const q = ($('#stationSearch').value || '').trim().toLowerCase();
+      const visible = stationData.filter(s => s.name.toLowerCase().includes(q));
+      $('#stationCount').textContent = `عرض ${visible.length} من ${stationData.length} محطة`;
+      $('#stationRows').innerHTML = visible.length ? visible.map((s,i) => `<tr><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td>${Number(s.latitude).toFixed(5)}</td><td>${Number(s.longitude).toFixed(5)}</td><td><a href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer">CPC ↗</a></td></tr>`).join('') : '<tr><td colspan="5" class="station-empty">لا توجد محطة مطابقة.</td></tr>';
+    }
+    function downloadCsv() {
+      const rows = [['station','latitude','longitude'], ...stationData.map(s => [s.name,s.latitude,s.longitude])];
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+      const a = document.createElement('a'); a.href = url; a.download = 'egypt_cpc_rainfall_stations.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+    $('#stationSearch').addEventListener('input', draw);
+    $('#exportCsv').addEventListener('click', downloadCsv);
+    fetch('egypt_cpc_stations.json').then(r => { if(!r.ok) throw new Error('data'); return r.json(); }).then(data => {
+      stationData = data.stations || []; $('#stationTotal').textContent = stationData.length; draw();
+    }).catch(() => { $('#stationRows').innerHTML = '<tr><td colspan="5" class="station-empty">تعذر تحميل فهرس المحطات. جرّب إعادة تحميل الصفحة.</td></tr>'; $('#stationCount').textContent='تعذر التحميل'; });
+  </script>
+</body>
+</html>
