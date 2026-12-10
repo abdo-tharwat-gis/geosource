@@ -1,0 +1,13 @@
+{
+  "name": "geosource-gis-data-hub",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Arabic-first GIS and remote-sensing data source directory",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
