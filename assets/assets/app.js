@@ -16,11 +16,28 @@ let theme = localStorage.getItem('geosource-theme') || 'dark';
 
 document.documentElement.dataset.theme = theme;
 
+// Two sources, same shape: the dynamic API (server.mjs locally, Cloudflare Pages
+// Functions in production) and the static JSON fallback (GitHub Pages or any
+// static host). Both are relative so the app runs at a domain root or a subpath.
+const CATALOG_SOURCES = ['api/sources', 'data/catalog.json'];
+
 async function getCatalog() {
-  // Static build: no /api routes on GitHub Pages, the catalog JSON is the source.
-  const response = await fetch('catalog.json');
-  if (!response.ok) throw new Error('catalog unavailable');
-  catalog = await response.json();
+  let lastError;
+  for (const url of CATALOG_SOURCES) {
+    try {
+      const response = await fetch(url, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`${url} -> ${response.status}`);
+      const payload = await response.json();
+      const items = Array.isArray(payload) ? payload : payload.items;
+      if (!Array.isArray(items) || !items.length) throw new Error(`${url} -> empty catalog`);
+      catalog = items;
+      break;
+    } catch (err) {
+      lastError = err;
+      console.warn('[GeoSource] catalog source failed:', url, err.message);
+    }
+  }
+  if (!catalog.length) throw lastError || new Error('catalog unavailable');
   const categories = [...new Set(catalog.map(x => x.category))];
   $('#sourceCount').textContent = catalog.length.toString().padStart(2, '0');
   $('#categoryCount').textContent = categories.length.toString().padStart(2, '0');
