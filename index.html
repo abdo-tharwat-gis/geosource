@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
+  <div id="filterBackdrop" class="filter-backdrop" hidden></div>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <header class="topbar">
     <a class="brand" href="#top" aria-label="GeoSource home">
@@ -21,7 +22,8 @@
     <nav class="topnav" aria-label="القائمة الرئيسية">
       <a href="#catalog">المكتبة</a><a href="#egypt">مصادر مصر</a><a href="#workflow">طريقة الاستخدام</a><a href="docs.html?doc=PRD.md">ملفات المشروع</a>
     </nav>
-    <div class="top-actions"><span class="live-dot"></span><span class="status-text">كتالوج المصادر</span><button id="themeToggle" class="icon-button" title="تغيير المظهر" aria-label="تغيير المظهر">◐</button></div>
+    <div class="top-actions"><span class="live-dot"></span><span class="status-text">كتالوج المصادر</span><button id="navToggle" class="icon-button nav-toggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="القائمة">☰</button><button id="themeToggle" class="icon-button" title="تغيير المظهر" aria-label="تغيير المظهر">◐</button></div>
+    <nav id="mobileMenu" class="mobile-menu" hidden aria-label="القائمة الرئيسية"><a href="#catalog">المكتبة</a><a href="#egypt">مصادر مصر</a><a href="#workflow">طريقة الاستخدام</a><a href="docs.html?doc=PRD.md">ملفات المشروع</a></nav>
   </header>
 
   <main id="top">
@@ -54,8 +56,8 @@
         <div class="catalog-tools"><label class="compact-search"><span>⌕</span><input id="catalogSearch" type="search" placeholder="ابحث باسم المصدر أو نوع البيانات" /></label><select id="sortSelect" aria-label="ترتيب النتائج"><option value="priority">الأفضل أولًا</option><option value="az">الاسم أ–ي</option><option value="category">حسب المجال</option></select></div>
       </div>
       <div class="filter-layout">
-        <aside class="filters">
-          <div class="filter-title">تصفية النتائج <button id="resetFilters">إعادة ضبط</button></div>
+        <aside class="filters" id="filtersPanel" aria-label="تصفية النتائج">
+          <div class="filter-title"><span>تصفية النتائج</span><span class="filter-title-actions"><button id="filtersClose" class="filters-close" aria-label="إغلاق التصفية">×</button><button id="resetFilters">إعادة ضبط</button></span></div>
           <div class="filter-group"><label>النطاق الجغرافي</label><div class="radio-stack"><label><input type="radio" name="region" value="all" checked /> الكل</label><label><input type="radio" name="region" value="مصر" /> مصادر مصر</label><label><input type="radio" name="region" value="عالمي" /> عالمي</label></div></div>
           <div class="filter-group"><label>طريقة الوصول</label><label class="checkline"><input type="checkbox" name="access" value="download" /><span>تنزيل ملفات</span></label><label class="checkline"><input type="checkbox" name="access" value="api" /><span>API / خدمات</span></label><label class="checkline"><input type="checkbox" name="access" value="portal" /><span>بوابة بحث وتنزيل</span></label><label class="checkline"><input type="checkbox" name="access" value="viewer" /><span>عرض / استكشاف</span></label><label class="checkline"><input type="checkbox" name="access" value="request" /><span>طلب بيانات</span></label></div>
           <div class="filter-group"><label>قوائمك</label><label class="checkline"><input type="checkbox" id="favoritesOnly" /><span>المفضلة فقط <b id="favCount">0</b></span></label></div>
@@ -63,7 +65,7 @@
         </aside>
         <div class="results-area">
           <div class="category-strip" id="categoryStrip" aria-label="مجالات البيانات"></div>
-          <div class="results-bar"><span id="resultsLabel">جاري تحميل المصادر...</span><div class="view-switch"><button class="active" data-view="grid" aria-label="عرض شبكي">▦</button><button data-view="list" aria-label="عرض قائمة">☷</button></div></div>
+          <div class="results-bar"><span id="resultsLabel">جاري تحميل المصادر...</span><button id="filtersToggle" class="filters-toggle" aria-expanded="false" aria-controls="filtersPanel">تصفية النتائج <b id="activeFilters">0</b></button><div class="view-switch"><button class="active" data-view="grid" aria-label="عرض شبكي">▦</button><button data-view="list" aria-label="عرض قائمة">☷</button></div></div>
           <div id="sourceGrid" class="source-grid" aria-live="polite"></div>
           <div id="emptyState" class="empty-state" hidden><span>⌕</span><h3>مفيش نتائج مطابقة</h3><p>جرّب كلمة بحث مختلفة أو الغِ بعض الفلاتر.</p><button id="emptyReset">إظهار كل المصادر</button></div>
         </div>
