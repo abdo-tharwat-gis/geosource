@@ -1,22 +1,119 @@
-# GeoSource — GIS Data Gateway (static build)
+# GeoSource — GIS Data Gateway
 
-Live site: https://abdo-tharwat-gis.github.io/geosource/
+**بوابة عربية لاكتشاف أفضل مصادر البيانات الجغرافية والاستشعار عن بُعد.**
 
-Arabic-first (RTL) directory of 98 GIS and remote-sensing data sources in 16 categories, plus a 55-station index of Egyptian CPC rainfall stations.
+GeoSource تجمع روابط المصادر، وتوضح ماذا ستجد في كل مصدر، ومدى التغطية والدقة والصيغ وطريقة الوصول والقيود المهمة قبل أن تبدأ مشروعك.
 
-## What this build is
+## ما الموجود في هذه الحزمة؟
 
-The original package shipped a Node server (`server.mjs`) with three `/api` routes. GitHub Pages serves static files only, so this copy is the same UI with the API layer removed:
+- واجهة ويب عربية RTL متجاوبة، مع تصميم داكن/فاتح.
+- كتالوج من **98 مصدرًا** ضمن 16 مجالًا جغرافيًا.
+- بحث فوري بالاسم ونوع البيانات والخصائص، وفلاتر بحسب النطاق الجغرافي وطريقة الوصول.
+- قسم مصر الوطني الموسع: 35 مصدرًا مصريًا/إقليميًا مميزًا في الكتالوج، بما فيها الإضافات الجديدة S90–S98، وملف فهرس محطات CPC المصرية (55 محطة كما ظهرت وقت المراجعة).
+- تفاصيل لكل مصدر تشمل الدقة والصيغ والتغطية والترخيص والتسجيل والملاحظات.
+- قائمة مفضلة محفوظة محليًا في المتصفح.
+- خادم Node.js صغير بلا مكتبات خارجية، يقدم الواجهة وواجهة API للكتالوج.
+- وثائق المنتج والهندسة وقواعد البيانات وسياسة التراخيص وخطة التطوير.
+- 5 مصادر إضافية للأسماء الجغرافية، والمناطق المحمية، والغطاء الأرضي العالمي، ومخاطر المياه، ومؤشرات الجفاف.
 
-- `app.js` reads `catalog.json` directly instead of calling `/api/sources`.
-- `egypt-stations.html` reads `egypt_cpc_stations.json` instead of calling `/api/egypt/stations`.
-- Asset, page and data references are relative so the site works from a `/geosource/` subpath.
-- Internal product docs (`docs/*.md`) are not published with the site.
+## التشغيل
 
-Everything else (search, category strip, region and access filters, sorting, favorites in localStorage, dark/light theme, source detail dialog, CSV export) runs in the browser unchanged.
+المتطلبات: Node.js 18 أو أحدث.
 
-## Files
+```bash
+npm start
+```
 
-- `index.html`, `styles.css`, `app.js` — the catalog UI
-- `catalog.json` — 98 sources
-- `egypt-stations.html`, `egypt_cpc_stations.json` — 55 Egyptian rainfall stations
+ثم افتح:
+
+```text
+http://localhost:4173
+```
+
+لا توجد حزم npm خارجية مطلوبة في النسخة الحالية.
+
+## تشغيل سريع على Windows
+
+1. ثبّت Node.js 18 أو أحدث.
+2. فك ضغط مجلد المشروع.
+3. افتح المجلد واضغط مرتين على `start.bat`، أو افتح Terminal داخله واكتب `npm start`.
+4. افتح `http://localhost:4173` في المتصفح.
+
+## API المتاح حاليًا
+
+- `GET /api/health` — حالة الخادم.
+- `GET /api/egypt/stations` — فهرس 55 محطة أمطار مصرية مع الإحداثيات ومصدرها.
+- `GET /api/sources` — جميع المصادر.
+- `GET /api/sources?q=sentinel` — بحث نصي.
+- `GET /api/sources?category=المناخ والطقس` — فلترة مجال.
+- `GET /api/sources?region=مصر` — فلترة مكانية حسب وصف التغطية.
+- `GET /api/sources?access=api` — فلترة طريقة الوصول.
+
+يمكن دمج أكثر من معامل في الطلب نفسه.
+
+## قسم مصر الموسع
+
+يضم الكتالوج 35 إضافة مصرية/إقليمية جديدة (S64–S98) فوق المصادر الـ63 الأصلية. أضيف فهرس `data/egypt_cpc_stations.json` ويحتوي 55 محطة مدرجة في صفحة CPC-Unified لمصر وقت المراجعة؛ هذا فهرس محطات وليس ضمانًا لاكتمال القياسات. راجع `docs/EGYPT_DATA_STACK.md` و`docs/EGYPT_RESEARCH_REFERENCES.md`.
+
+## إضافات الإصدار 0.2.0
+
+- توسيع الكتالوج إلى 98 مصدرًا ضمن 16 مجالًا.
+- إدراج مصادر محلية جديدة للمحاصيل المصرية والهيدروجيولوجيا والخرائط البحرية والحدود العمرانية وبصمات المباني.
+- إضافة توثيق البحث وملاحظات الترخيص والوصول لكل مصدر.
+
+## حدود ما تم تنفيذه
+
+هذه نسخة **MVP قابلة للتشغيل** لدليل المصادر. الأزرار تفتح المصادر الأصلية، ولا تقوم النسخة الحالية بتنزيل البيانات نيابة عن المستخدم أو تخزين نسخ منها أو تنفيذ معالجة Raster/Vector. هذه الوظائف تحتاج موصلات API حقيقية، وإدارة تراخيص، وبنية معالجة مستقلة كما هو موضح في ملفات `docs/`.
+
+## أهم الملفات
+
+```text
+geosource/
+├── index.html
+├── egypt-stations.html
+├── server.mjs
+├── package.json
+├── start.bat / start.sh
+├── LICENSE.md
+├── assets/
+│   ├── app.js
+│   └── styles.css
+├── data/
+│   ├── catalog.json
+│   └── egypt_cpc_stations.json
+├── database/
+│   └── schema.sql
+└── docs/
+    ├── PRD.md
+    ├── ARCHITECTURE.md
+    ├── API_DESIGN.md
+    ├── DATA_CATALOG.md
+    ├── EGYPT_DATA_STACK.md
+    ├── EGYPT_RESEARCH_REFERENCES.md
+    ├── LICENSE_POLICY.md
+    └── ROADMAP.md
+├── CHANGELOG.md
+```
+
+## ابدأ قراءة ملفات المشروع بهذا الترتيب
+
+1. `docs/PRD.md` — ما الذي يجب أن يقدمه المنتج.
+2. `docs/FRONTEND_DESIGN.md` — شكل الواجهة وتجربة الاستخدام.
+3. `docs/ARCHITECTURE.md` — بنية النظام والتكاملات المقترحة.
+4. `docs/DATA_CATALOG.md` و`data/catalog.json` — جميع المصادر الـ98 وبياناتها.
+5. `docs/SOURCE_SELECTION_MATRIX.md` — أفضل مصدر مبدئي لكل نوع تحليل.
+6. `docs/EGYPT_DATA_STACK.md` — حزمة المصادر الخاصة بمصر.
+7. `docs/ROADMAP.md` — مراحل الانتقال من الدليل إلى منصة اكتشاف ومعالجة.
+
+## تحديث الكتالوج
+
+حرّر `data/catalog.json` مع الحفاظ على حقول السجل. لا تضف مصدرًا قبل اختبار الرابط الأصلي ومراجعة الترخيص والتغطية. حقول `url` و`docs` يجب أن تقود إلى الناشر الأصلي قدر الإمكان، وليس إلى صفحات تجميع غير رسمية.
+
+**آخر مراجعة تحريرية للنسخة الأولية:** 10 ديسمبر 2026. روابط المصادر وشروطها قابلة للتغير ويجب إعادة فحصها دوريًا.
+
+## النشر والاستضافة
+
+- **GitHub**: المستودع يحمل الكود وتاريخ الإصدارات.
+- **Cloudflare Pages**: الاستضافة الأساسية. المشروع ثابت بدون خطوة بناء، و`functions/` تضيف مسارات `/api` بنفس شكل `server.mjs`. التفاصيل في `docs/CLOUDFLARE_DEPLOYMENT.md`.
+- **GitHub Pages**: يعمل المشروع أيضًا تحت مسار فرعي مثل `/geosource/`؛ كل المسارات نسبية، وواجهة المصادر وصفحة المحطات ترجع إلى ملفات JSON في `data/` عند غياب الـAPI.
+- `server.mjs` باقٍ كخادم تشغيل محلي واختبار: `npm start` ثم `http://localhost:4173`.
