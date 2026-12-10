@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assets/styles.css" />
   <style>
     .stations-shell{max-width:1120px;margin:auto;padding:48px 24px 80px}.stations-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}.stations-head h1{font-size:32px;margin:8px 0}.stations-head p{max-width:680px;color:var(--muted);font-size:13px;line-height:1.9}.stations-actions{display:flex;gap:8px;flex-wrap:wrap}.station-btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--text);border-radius:8px;padding:10px 13px;font-size:11px;text-decoration:none;cursor:pointer}.station-btn.primary{background:var(--accent);color:#06141a;border-color:var(--accent);font-weight:700}.station-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}.station-metric{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.station-metric b{display:block;font:700 22px Inter,sans-serif;color:var(--accent);margin-bottom:3px}.station-metric span{font-size:10px;color:var(--muted)}.station-warning{border:1px solid rgba(245,188,94,.28);background:rgba(245,188,94,.07);border-radius:9px;padding:13px 15px;color:var(--muted);font-size:11px;line-height:1.9;margin-bottom:18px}.station-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.station-tools input{max-width:460px;width:100%;height:40px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 12px;color:var(--text);outline:0}.station-count{font-size:11px;color:var(--muted)}.station-table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.station-table{border-collapse:collapse;width:100%;min-width:560px}.station-table th,.station-table td{padding:12px 14px;text-align:right;border-bottom:1px solid var(--line);font-size:11px}.station-table th{color:var(--muted);font-weight:600;background:var(--surface-2)}.station-table td:nth-child(2),.station-table td:nth-child(3){font:500 11px Inter,sans-serif;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}.station-table tr:last-child td{border-bottom:0}.station-table tbody tr:hover{background:var(--accent-soft)}.station-table a{color:var(--accent);text-decoration:none}.station-empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
     @media(max-width:700px){.stations-shell{padding:35px 15px 60px}.stations-head{display:block}.stations-actions{margin-top:15px}.stations-head h1{font-size:26px}.station-metrics{gap:6px}.station-metric{padding:12px}.station-metric b{font-size:18px}.station-metric span{font-size:9px}.station-tools{display:block}.station-count{display:block;margin-top:9px}}
@@ -50,9 +50,21 @@
     }
     $('#stationSearch').addEventListener('input', draw);
     $('#exportCsv').addEventListener('click', downloadCsv);
-    fetch('egypt_cpc_stations.json').then(r => { if(!r.ok) throw new Error('data'); return r.json(); }).then(data => {
-      stationData = data.stations || []; $('#stationTotal').textContent = stationData.length; draw();
-    }).catch(() => { $('#stationRows').innerHTML = '<tr><td colspan="5" class="station-empty">تعذر تحميل فهرس المحطات. جرّب إعادة تحميل الصفحة.</td></tr>'; $('#stationCount').textContent='تعذر التحميل'; });
+    const STATION_SOURCES = ['api/egypt/stations', 'data/egypt_cpc_stations.json'];
+    (async () => {
+      for (const url of STATION_SOURCES) {
+        try {
+          const response = await fetch(url, { cache: 'no-cache' });
+          if (!response.ok) throw new Error(url + ' -> ' + response.status);
+          const data = await response.json();
+          stationData = data.stations || [];
+          if (!stationData.length) throw new Error('empty station index');
+          $('#stationTotal').textContent = stationData.length; draw(); return;
+        } catch (err) { console.warn('[GeoSource] station index source failed:', url, err.message); }
+      }
+      $('#stationRows').innerHTML = '<tr><td colspan="5" class="station-empty">تعذر تحميل فهرس المحطات. تأكد من وجود data/egypt_cpc_stations.json.</td></tr>';
+      $('#stationCount').textContent = 'تعذر التحميل';
+    })();
   </script>
 </body>
 </html>
