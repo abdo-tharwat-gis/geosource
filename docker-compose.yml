@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      GEOSOURCE_CORS_ORIGINS: "http://localhost:4173"
+      GEOSOURCE_MAX_OUTPUT_PIXELS: "50000000"
+    volumes:
+      - geosource-derived:/app/data/derived
+    restart: unless-stopped
+
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: ["node", "server.mjs"]
+    environment:
+      PORT: "4173"
+      GEOSOURCE_API_ORIGIN: "http://api:8000"
+      GEOSOURCE_START_BACKEND: "false"
+    ports:
+      - "4173:4173"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  geosource-derived:

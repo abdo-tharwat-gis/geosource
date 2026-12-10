@@ -1,7 +1,17 @@
-.env
-.env.*
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Node / build
 node_modules/
-.DS_Store
 coverage/
 dist/
+
+# Local secrets, logs and derived imagery
+.env
+.env.*
 *.log
+.DS_Store
+data/derived/

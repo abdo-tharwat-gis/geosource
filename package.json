@@ -1,11 +1,14 @@
 {
   "name": "geosource-gis-data-hub",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "Arabic-first GIS and remote-sensing data source directory",
+  "description": "Arabic-first GIS data discovery and satellite imagery download workbench",
   "type": "module",
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "start:web": "node start-web.mjs",
+    "start:api": "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+    "test": "python -m pytest -q"
   },
   "engines": {
     "node": ">=18"

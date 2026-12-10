@@ -116,3 +116,10 @@ body.compact .filters-apply b{background:rgba(6,20,26,.16);border-radius:8px;pad
 body.compact .filter-group{display:block;padding:14px 0;border:0;border-bottom:1px solid var(--line);min-width:0}
 body.compact .filter-group:last-of-type{border-bottom:0}
 body.compact .filter-note{display:flex}
+
+
+/* Satellite processing workbench launch card */
+.workbench-launch{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:18px;margin-top:30px;margin-bottom:8px;padding:22px 24px;border:1px solid rgba(89,216,210,.24);border-radius:15px;background:linear-gradient(110deg,rgba(21,68,75,.45),rgba(13,25,39,.92) 52%,rgba(13,25,39,.96));}
+.launch-mark{width:50px;height:50px;border-radius:13px;display:grid;place-items:center;color:#67e1d8;background:rgba(89,216,210,.11);font-size:27px;border:1px solid rgba(89,216,210,.2)}
+.workbench-launch h2{font-size:18px;margin:7px 0 5px;color:#e9f4f8}.workbench-launch p{font-size:11px;color:#95a8bb;margin:0;line-height:1.8}.workbench-launch>a{white-space:nowrap;padding:11px 14px;border:1px solid #4caaa7;color:#dffefa;background:#143b45;border-radius:8px;font-size:11px;text-decoration:none}.workbench-launch>a b{margin-inline-start:9px}.hero-workbench-link{color:#5bddd3!important;border:1px solid rgba(91,221,211,.35);background:rgba(21,82,84,.18);padding:4px 8px;border-radius:6px;text-decoration:none;font-size:10px}
+@media(max-width:680px){.workbench-launch{grid-template-columns:42px 1fr;padding:16px;gap:12px}.launch-mark{width:40px;height:40px}.workbench-launch h2{font-size:14px}.workbench-launch>a{grid-column:1/-1;text-align:center}.hero-workbench-link{display:inline-block}}

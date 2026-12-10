@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080f19" />
+  <meta name="description" content="GeoSource Data Workbench — اكتشف المرئيات الفضائية وقصها وتنزيلها كـ GeoTIFF." />
+  <title>GeoSource — Data Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/workbench.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+</head>
+<body class="workbench-body">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar wb-topbar">
+    <a class="brand" href="index.html" aria-label="GeoSource home">
+      <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3.5 34 11.5v17L20 36.5 6 28.5v-17L20 3.5Z"/><path d="m6.5 12 13.5 8 13.5-8M20 20v16M13 7.5l14 8v9L13 16.5v-9Z"/></svg></span>
+      <span class="brand-text"><b>GEO<span>SOURCE</span></b><small>GIS DATA GATEWAY</small></span>
+    </a>
+    <nav class="topnav"><a href="index.html">مكتبة المصادر</a><a class="active" href="workbench.html">مرئيات وتحميل</a><a href="docs.html?doc=ARCHITECTURE.md">التوثيق</a></nav>
+    <div class="top-actions"><span class="live-dot"></span><span class="status-text">DATA WORKBENCH</span><a class="icon-button" href="index.html" aria-label="العودة للمكتبة">↗</a></div>
+  </header>
+
+  <main class="wb-shell">
+    <section class="wb-heading">
+      <div>
+        <div class="section-kicker">SATELLITE DATA WORKBENCH / 01</div>
+        <h1>اختار المرئية.<em> قصّها. نزّلها.</em></h1>
+        <p>ابحث مكانيًا وزمنيًا، اختار المشهد والباندات، واستخرج GeoTIFF لمنطقة الدراسة من داخل GeoSource.</p>
+      </div>
+      <div class="wb-engine"><span class="engine-pulse"></span><div><b>محرك Sentinel‑2 L2A</b><small>Earth Search · Public COG · Rasterio/GDAL</small></div></div>
+    </section>
+
+    <section class="wb-layout">
+      <aside class="wb-panel wb-controls">
+        <div class="wb-panel-head"><span class="panel-index">01</span><div><h2>إعداد البحث</h2><small>DATASET & STUDY AREA</small></div><span class="step-state" id="aoiState">لم تُحدد المنطقة</span></div>
+
+        <div class="wb-field">
+          <label for="datasetSelect">مصدر المرئيات</label>
+          <select id="datasetSelect">
+            <option value="sentinel-2-l2a">Sentinel‑2 L2A · Surface Reflectance</option>
+            <option value="sentinel-1-grd" disabled>Sentinel‑1 GRD · قريبًا</option>
+            <option value="landsat-c2-l2" disabled>Landsat Collection 2 · قريبًا</option>
+          </select>
+          <small class="field-hint">المتاح للتنزيل والمعالجة الآن: Sentinel‑2 L2A عبر COGs عامة.</small>
+        </div>
+
+        <div class="wb-field">
+          <div class="label-row"><label>منطقة الدراسة (AOI)</label><button class="text-button" id="clearAoi" type="button">مسح الحدود</button></div>
+          <div class="map-shell"><div id="aoiMap" aria-label="خريطة رسم منطقة الدراسة"></div><div class="map-overlay" id="mapFallback" hidden>الخريطة غير متاحة حاليًا. ارفع ملف GeoJSON من أسفل أو الصق الإحداثيات.</div><div class="map-coord" id="mapCoord">WGS 84 · EPSG:4326</div></div>
+          <div class="aoi-summary"><span class="aoi-dot"></span><span id="aoiSummary">ارسم مستطيلًا أو مضلعًا على الخريطة</span></div>
+          <div class="aoi-imports"><label class="upload-geojson"> <span>＋</span> استيراد GeoJSON<input id="geojsonFile" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden /></label><button type="button" class="secondary-small" id="exampleAoi">مثال القاهرة</button><button type="button" class="secondary-small" id="toggleGeojson">لصق GeoJSON</button></div>
+          <textarea id="geojsonText" class="geojson-text" rows="4" placeholder='{"type":"Polygon","coordinates":[[[31.2,30.0],[31.3,30.0],[31.3,30.1],[31.2,30.1],[31.2,30.0]]]}' hidden></textarea>
+          <button class="secondary-small import-text-btn" id="importGeojsonText" type="button" hidden>اعتماد الإحداثيات</button>
+        </div>
+
+        <div class="wb-two-cols">
+          <div class="wb-field"><label for="dateFrom">من تاريخ</label><input id="dateFrom" type="date" /></div>
+          <div class="wb-field"><label for="dateTo">إلى تاريخ</label><input id="dateTo" type="date" /></div>
+        </div>
+        <div class="wb-field">
+          <div class="label-row"><label for="cloudMax">أقصى نسبة سحب</label><b class="range-value"><span id="cloudValue">20</span>%</b></div>
+          <input id="cloudMax" type="range" min="0" max="100" step="5" value="20" />
+          <div class="range-ends"><span>0% · صافي</span><span>100% · غائم</span></div>
+        </div>
+        <div class="wb-field">
+          <div class="label-row"><label for="resultLimit">عدد النتائج</label><span class="field-hint">ترتيب: الأقل سحبًا أولًا</span></div>
+          <select id="resultLimit"><option value="12">12 مشهد</option><option value="24" selected>24 مشهد</option><option value="48">48 مشهد</option><option value="60">60 مشهد</option></select>
+        </div>
+        <button class="wb-primary" id="searchScenes" type="button"><span>⌕</span> ابحث عن المرئيات <b>↗</b></button>
+        <div class="wb-source-note"><span>ⓘ</span> البحث عام ولا يحتاج حسابًا. إتاحة المشهد لا تعني أن كل مزود بيانات آخر يتيح نفس طريقة التنزيل.</div>
+      </aside>
+
+      <section class="wb-main-column">
+        <section class="wb-panel wb-results-panel">
+          <div class="wb-panel-head results-head"><span class="panel-index">02</span><div><h2>المشاهد المتاحة</h2><small>SCENE DISCOVERY</small></div><div class="results-count" id="resultsCount">لم يبدأ البحث</div></div>
+          <div class="results-toolbar"><span id="resultsDescription">حدد منطقة الدراسة ثم ابدأ البحث.</span><div class="provider-chip"><span></span> Earth Search STAC</div></div>
+          <div id="resultsGrid" class="scene-grid">
+            <div class="empty-workbench"><div class="empty-satellite">◈</div><h3>مستنيين منطقة الدراسة</h3><p>ارسم AOI على الخريطة، وحدد الفترة الزمنية ونسبة السحب. هتظهر المشاهد المتاحة هنا.</p></div>
+          </div>
+          <div id="searchError" class="wb-error" hidden></div>
+        </section>
+
+        <section class="wb-panel wb-download-panel" id="sceneDetails">
+          <div class="wb-panel-head"><span class="panel-index">03</span><div><h2>تجهيز ملف التحميل</h2><small>AOI CLIP & EXPORT</small></div><span class="step-state" id="sceneState">اختار مشهدًا أولًا</span></div>
+          <div id="noScene" class="no-scene"><span>▧</span><div><b>لسه مفيش مشهد محدد</b><small>افتح بطاقة أي مرئية من النتائج عشان تختار الباندات والصيغة.</small></div></div>
+          <div id="selectedScene" hidden>
+            <div class="selected-scene-bar"><div><small>المشهد المختار</small><b id="selectedSceneName">—</b><span id="selectedSceneMeta">—</span></div><button id="unselectScene" class="text-button">تغيير المشهد</button></div>
+            <div class="band-head"><div><b>اختار الباندات</b><small>كل Band هيكون قناة مستقلة في ملف GeoTIFF متعدد القنوات</small></div><div class="band-actions"><button id="selectRecommended" class="text-button">تركيب RGB + NIR</button><button id="selectAllBands" class="text-button">الكل</button></div></div>
+            <div id="bandsGrid" class="bands-grid"></div>
+            <div class="wb-output-grid">
+              <div class="wb-field"><label for="outputResolution">دقة الإخراج (متر)</label><select id="outputResolution"><option value="10">10 m · عالية</option><option value="20">20 m · متوسطة</option><option value="60">60 m · واسعة</option></select><small class="field-hint">كل الباندات ستُعاد معايرتها إلى شبكة الدقة المختارة. SCL يستخدم nearest.</small></div>
+              <div class="wb-field"><label for="outputCrs">نظام الإحداثيات</label><select id="outputCrs"><option value="AUTO_UTM">تلقائي حسب منطقة الدراسة (UTM)</option><option value="EPSG:32636">WGS 84 / UTM 36N</option><option value="EPSG:32635">WGS 84 / UTM 35N</option><option value="EPSG:32637">WGS 84 / UTM 37N</option><option value="EPSG:32638">WGS 84 / UTM 38N</option><option value="EPSG:4326" disabled>WGS 84 / Geographic (غير متاح للإخراج بالمتر)</option></select></div>
+            </div>
+            <div class="export-estimate" id="exportEstimate"><span>⌁</span> تقدير مساحة وحجم الإخراج يظهر بعد تحديد AOI.</div>
+            <div class="export-actions"><div><b>GeoTIFF واحد متعدد الباندات</b><small>AOI clipped · Reprojected · Deflate compressed · يبدأ التنزيل تلقائيًا بعد المعالجة</small></div><button class="wb-primary" id="startDownload" type="button" disabled><span>↓</span> حمّل المرئية <b>↗</b></button></div>
+          </div>
+        </section>
+
+        <section class="wb-panel wb-jobs-panel">
+          <div class="wb-panel-head"><span class="panel-index">04</span><div><h2>مدير التنزيلات</h2><small>DOWNLOAD MANAGER</small></div><span class="jobs-count" id="jobsCount">0 مهام</span></div>
+          <div id="jobsList" class="jobs-list"><div class="jobs-empty">كل شيء جاهز. أي ملف تبدأ تنزيله هيظهر هنا.</div></div>
+        </section>
+      </section>
+    </section>
+
+    <section class="wb-capabilities"><div><span class="cap-icon">◈</span><b>المصدر</b><small>Earth Search / AWS Open Data</small></div><div><span class="cap-icon">⌖</span><b>المعالجة</b><small>AOI mask + Reprojection</small></div><div><span class="cap-icon">▧</span><b>الناتج</b><small>GeoTIFF · Multi-band</small></div><div><span class="cap-icon">◷</span><b>الوصول</b><small>Public COG · No login</small></div></section>
+    <p class="wb-disclaimer">تنويه تشغيلي: هذه النسخة تدعم البحث والتنزيل الفعلي لـ Sentinel‑2 L2A من مجموعة COG العامة عبر Earth Search. Sentinel‑1 وLandsat وCopernicus Data Space ظاهرين في الخطة لكن مش مفعّلين للتنزيل في هذا المحرك. سرعات الخدمة وتوفر الأرشيف تابعان للمزود الخارجي.</p>
+  </main>
+  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="index.html"><span class="brand-mark">◈</span><span class="brand-text"><b>GEO<span>SOURCE</span></b><small>GIS DATA GATEWAY</small></span></a><p>Spatial data discovery and processing desk.</p><span class="footer-version">WORKBENCH BUILD · 0.4.0</span></div></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="assets/workbench.js" defer></script>
+</body>
+</html>
