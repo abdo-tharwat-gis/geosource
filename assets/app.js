@@ -84,8 +84,19 @@ function getVisibleItems() {
   return items;
 }
 
+function activeFilterCount() {
+  const f = currentFilters();
+  return (f.region !== 'all' ? 1 : 0) + f.access.length + (f.favOnly ? 1 : 0) + (activeCategory !== 'الكل' ? 1 : 0);
+}
+
 function render() {
   const items = getVisibleItems();
+  const count = activeFilterCount();
+  const badge = $('#activeFilters');
+  if (badge) {
+    badge.textContent = count;
+    $('#filtersToggle')?.classList.toggle('has-active', count > 0);
+  }
   $('#resultsLabel').innerHTML = `عرض <b>${items.length}</b> من ${catalog.length} مصدر`;
   $('#favCount').textContent = favorites.size;
   $('#sourceGrid').classList.toggle('list-view', viewMode === 'list');
@@ -176,4 +187,24 @@ $('#themeToggle').addEventListener('click', () => {
 $('#egyptExplore').addEventListener('click', () => {
   resetFilters(); $('input[name="region"][value="مصر"]').checked = true; render();
 });
+/* mobile navigation and filter sheet */
+const navToggle = $('#navToggle'), mobileMenu = $('#mobileMenu');
+if (navToggle && mobileMenu) {
+  const setMenu = open => { mobileMenu.hidden = !open; navToggle.setAttribute('aria-expanded', String(open)); };
+  navToggle.addEventListener('click', () => setMenu(mobileMenu.hidden));
+  $$('#mobileMenu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+}
+const filtersPanel = $('#filtersPanel'), filtersToggle = $('#filtersToggle'), filtersClose = $('#filtersClose'), filtersBackdrop = $('#filterBackdrop');
+function setFilters(open) {
+  if (!filtersPanel) return;
+  filtersPanel.classList.toggle('is-open', open);
+  if (filtersBackdrop) { filtersBackdrop.hidden = !open; }
+  if (filtersToggle) filtersToggle.setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('filters-open', open);
+}
+if (filtersToggle) filtersToggle.addEventListener('click', () => setFilters(!filtersPanel.classList.contains('is-open')));
+if (filtersClose) filtersClose.addEventListener('click', () => setFilters(false));
+if (filtersBackdrop) filtersBackdrop.addEventListener('click', () => setFilters(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setFilters(false); });
+
 getCatalog().catch(err => { console.error(err); $('#resultsLabel').textContent = 'تعذر تحميل الكتالوج'; });
