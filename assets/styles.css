@@ -20,7 +20,7 @@
 
 /* ---- mobile layout: header menu, filter sheet, tighter hero ---- */
 html{overflow-x:hidden}
-.nav-toggle,.filters-toggle,.filters-close,.mobile-menu,.filter-backdrop{display:none}
+.nav-toggle,.filters-toggle,.filters-close,.filters-apply,.mobile-menu,.filter-backdrop{display:none}
 .filter-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .filter-title-actions{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:760px){
@@ -49,6 +49,8 @@ html{overflow-x:hidden}
   .filter-backdrop{display:block;position:fixed;inset:0;background:rgba(3,8,14,.55);z-index:55}
   .filter-backdrop[hidden]{display:none}
   body.filters-open{overflow:hidden}
+  .filters-apply{display:flex;align-items:center;justify-content:center;gap:8px;position:sticky;bottom:0;margin-top:18px;width:100%;padding:13px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#06141a;font:700 12px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+  .filters-apply b{background:rgba(6,20,26,.16);border-radius:8px;padding:1px 7px;font:700 11px Inter,sans-serif}
 }
 @media(max-width:430px){
   .hero h1{font-size:29px}
