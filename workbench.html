@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#080f19" />
-  <meta name="description" content="GeoSource Data Workbench — اكتشف المرئيات الفضائية وقصها وتنزيلها كـ GeoTIFF." />
+  <meta name="description" content="GeoSource Data Workbench — اكتشف المرئيات الفضائية، اعرض المعاينة، وقدّر حجم المخرج. تجهيز GeoTIFF يعتمد على المحرك الخلفي المتاح." />
   <title>GeoSource — Data Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,10 +29,10 @@
     <section class="wb-heading">
       <div>
         <div class="section-kicker">SATELLITE DATA WORKBENCH / 01</div>
-        <h1>اختار المرئية.<em> قصّها. نزّلها.</em></h1>
-        <p>ابحث مكانيًا وزمنيًا، اختار المشهد والباندات، واستخرج GeoTIFF لمنطقة الدراسة من داخل GeoSource.</p>
+        <h1 id="wbTitle">اختار المرئية.<em> شوف المعاينة. قدّر المخرج.</em></h1>
+        <p id="wbSubtitle">ابحث مكانيًا وزمنيًا، اختار المشهد، شوف معاينة المزود، وقدّر مساحة وحجم المخرج قبل أي تنزيل.</p>
       </div>
-      <div class="wb-engine"><span class="engine-pulse"></span><div><b>محرك Sentinel‑2 L2A</b><small>Earth Search · Public COG · Rasterio/GDAL</small></div></div>
+      <div class="wb-engine"><span class="engine-pulse"></span><div><b>محرك Sentinel‑2 L2A</b><small id="wbEngine">Earth Search · Public COG · Cloudflare Pages</small></div></div>
     </section>
 
     <section class="wb-layout">
@@ -86,7 +86,7 @@
         </section>
 
         <section class="wb-panel wb-download-panel" id="sceneDetails">
-          <div class="wb-panel-head"><span class="panel-index">03</span><div><h2>تجهيز ملف التحميل</h2><small>AOI CLIP & EXPORT</small></div><span class="step-state" id="sceneState">اختار مشهدًا أولًا</span></div>
+          <div class="wb-panel-head"><span class="panel-index">03</span><div><h2 id="exportPanelTitle">تقدير المخرج</h2><small id="exportPanelKicker">AOI ESTIMATE</small></div><span class="step-state" id="sceneState">اختار مشهدًا أولًا</span></div>
           <div id="noScene" class="no-scene"><span>▧</span><div><b>لسه مفيش مشهد محدد</b><small>افتح بطاقة أي مرئية من النتائج عشان تختار الباندات والصيغة.</small></div></div>
           <div id="selectedScene" hidden>
             <div class="selected-scene-bar"><div><small>المشهد المختار</small><b id="selectedSceneName">—</b><span id="selectedSceneMeta">—</span></div><button id="unselectScene" class="text-button">تغيير المشهد</button></div>
@@ -97,19 +97,20 @@
               <div class="wb-field"><label for="outputCrs">نظام الإحداثيات</label><select id="outputCrs"><option value="AUTO_UTM">تلقائي حسب منطقة الدراسة (UTM)</option><option value="EPSG:32636">WGS 84 / UTM 36N</option><option value="EPSG:32635">WGS 84 / UTM 35N</option><option value="EPSG:32637">WGS 84 / UTM 37N</option><option value="EPSG:32638">WGS 84 / UTM 38N</option><option value="EPSG:4326" disabled>WGS 84 / Geographic (غير متاح للإخراج بالمتر)</option></select></div>
             </div>
             <div class="export-estimate" id="exportEstimate"><span>⌁</span> تقدير مساحة وحجم الإخراج يظهر بعد تحديد AOI.</div>
-            <div class="export-actions"><div><b>GeoTIFF واحد متعدد الباندات</b><small>AOI clipped · Reprojected · Deflate compressed · يبدأ التنزيل تلقائيًا بعد المعالجة</small></div><button class="wb-primary" id="startDownload" type="button" disabled><span>↓</span> حمّل المرئية <b>↗</b></button></div>
+            <p class="capability-note" id="downloadBlockedNote" hidden></p>
+            <div class="export-actions"><div><b id="exportOutputTitle">GeoTIFF متعدد الباندات</b><small id="exportOutputNote">قص على منطقة الدراسة · إعادة إسقاط · ضغط Deflate</small></div><button class="wb-primary" id="startDownload" type="button" disabled><span>↓</span> <span id="downloadButtonLabel">حمّل المرئية</span> <b>↗</b></button></div>
           </div>
         </section>
 
         <section class="wb-panel wb-jobs-panel">
-          <div class="wb-panel-head"><span class="panel-index">04</span><div><h2>مدير التنزيلات</h2><small>DOWNLOAD MANAGER</small></div><span class="jobs-count" id="jobsCount">0 مهام</span></div>
-          <div id="jobsList" class="jobs-list"><div class="jobs-empty">كل شيء جاهز. أي ملف تبدأ تنزيله هيظهر هنا.</div></div>
+          <div class="wb-panel-head"><span class="panel-index">04</span><div><h2>مدير التنزيلات</h2><small id="jobsKicker">DOWNLOAD MANAGER</small></div><span class="jobs-count" id="jobsCount">0 مهام</span></div>
+          <div id="jobsList" class="jobs-list"><div class="jobs-empty" id="jobsEmpty">كل شيء جاهز. أي ملف تبدأ تنزيله هيظهر هنا.</div></div>
         </section>
       </section>
     </section>
 
-    <section class="wb-capabilities"><div><span class="cap-icon">◈</span><b>المصدر</b><small>Earth Search / AWS Open Data</small></div><div><span class="cap-icon">⌖</span><b>المعالجة</b><small>AOI mask + Reprojection</small></div><div><span class="cap-icon">▧</span><b>الناتج</b><small>GeoTIFF · Multi-band</small></div><div><span class="cap-icon">◷</span><b>الوصول</b><small>Public COG · No login</small></div></section>
-    <p class="wb-disclaimer">تنويه تشغيلي: هذه النسخة تدعم البحث والتنزيل الفعلي لـ Sentinel‑2 L2A من مجموعة COG العامة عبر Earth Search. Sentinel‑1 وLandsat وCopernicus Data Space ظاهرين في الخطة لكن مش مفعّلين للتنزيل في هذا المحرك. سرعات الخدمة وتوفر الأرشيف تابعان للمزود الخارجي.</p>
+    <section class="wb-capabilities"><div><span class="cap-icon">◈</span><b>المصدر</b><small>Earth Search / AWS Open Data</small></div><div><span class="cap-icon">⌖</span><b>المعالجة</b><small id="capProcessing">تقدير المساحة والحجم</small></div><div><span class="cap-icon">▧</span><b>الناتج</b><small id="capOutput">معاينة + تقدير</small></div><div><span class="cap-icon">◷</span><b>الوصول</b><small>Public COG · No login</small></div></section>
+    <p class="wb-disclaimer" id="wbDisclaimer">تنويه تشغيلي: هذه النسخة تعرض البحث في Sentinel‑2 L2A من مجموعة COG العامة عبر Earth Search، مع معاينة المزود وتقدير مساحة وحجم المخرج. قص المرئيات وتصدير GeoTIFF يحتاج محرك المعالجة الخلفي (Rasterio/GDAL) وغير مفعّل على هذه النسخة. Sentinel‑1 وLandsat وCopernicus Data Space في الخطة ولم تُفعّل. سرعة الخدمة وتوفر الأرشيف تابعان للمزود الخارجي.</p>
   </main>
   <footer class="footer"><div class="shell footer-inner"><a class="brand" href="index.html"><span class="brand-mark">◈</span><span class="brand-text"><b>GEO<span>SOURCE</span></b><small>GIS DATA GATEWAY</small></span></a><p>Spatial data discovery and processing desk.</p><span class="footer-version">WORKBENCH BUILD · 0.4.0</span></div></footer>
 

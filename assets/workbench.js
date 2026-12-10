@@ -13,6 +13,8 @@
     jobs: new Map(),
     pollers: new Map(),
     autoDownloadJobs: new Set(),
+    canClip: false,
+    capabilities: null,
   };
 
   function apiUrl(path) {
@@ -283,16 +285,80 @@
     }
   }
 
+  // The UI is driven by GET /api/v1/capabilities: clipping/export controls stay
+  // disabled with a reason whenever the running engine cannot clip rasters.
+  function applyCapabilities(capabilities) {
+    state.capabilities = capabilities || null;
+    const engines = (capabilities && capabilities.engines) || {};
+    const canClip = Boolean(capabilities && (capabilities.sentinel2_cog_clip ?? engines.sentinel2_cog_clip));
+    const canEstimate = Boolean(capabilities && (capabilities.aoi_estimate ?? engines.aoi_estimate ?? true));
+    state.canClip = canClip;
+    document.body.dataset.clipping = canClip ? 'enabled' : 'disabled';
+
+    const setText = (selector, text) => { const node = $(selector); if (node) node.textContent = text; };
+    if (canClip) {
+      const title = $('#wbTitle');
+      if (title) title.innerHTML = 'اختار المرئية.<em> قصّها. نزّلها.</em>';
+      setText('#wbSubtitle', 'ابحث مكانيًا وزمنيًا، اختار المشهد والباندات، واستخرج GeoTIFF لمنطقة الدراسة من داخل GeoSource.');
+      setText('#exportPanelTitle', 'تجهيز ملف التحميل');
+      setText('#exportPanelKicker', 'AOI CLIP & EXPORT');
+      setText('#exportOutputTitle', 'GeoTIFF واحد متعدد الباندات');
+      setText('#exportOutputNote', 'قص على منطقة الدراسة · إعادة إسقاط · ضغط Deflate · يبدأ التنزيل تلقائيًا بعد المعالجة');
+      setText('#downloadButtonLabel', 'حمّل المرئية');
+      setText('#capProcessing', 'AOI mask + Reprojection');
+      setText('#capOutput', 'GeoTIFF · Multi-band');
+      setText('#wbEngine', 'Earth Search · Public COG · Rasterio/GDAL');
+      setText('#jobsKicker', 'DOWNLOAD MANAGER');
+      setText('#jobsEmpty', 'كل شيء جاهز. أي ملف تبدأ تنزيله هيظهر هنا.');
+      setText('#wbDisclaimer', 'تنويه تشغيلي: هذه النسخة تدعم البحث والتنزيل الفعلي لـ Sentinel‑2 L2A من مجموعة COG العامة عبر Earth Search. Sentinel‑1 وLandsat وCopernicus Data Space ظاهرين في الخطة لكن مش مفعّلين للتنزيل في هذا المحرك. سرعات الخدمة وتوفر الأرشيف تابعان للمزود الخارجي.');
+      const note = $('#downloadBlockedNote');
+      if (note) note.hidden = true;
+    } else {
+      const title = $('#wbTitle');
+      if (title) title.innerHTML = 'اختار المرئية.<em> شوف المعاينة. قدّر المخرج.</em>';
+      setText('#wbSubtitle', 'ابحث مكانيًا وزمنيًا، اختار المشهد، شوف معاينة المزود، وقدّر مساحة وحجم المخرج قبل أي تنزيل.');
+      setText('#exportPanelTitle', 'تقدير المخرج');
+      setText('#exportPanelKicker', 'AOI ESTIMATE');
+      setText('#exportOutputTitle', 'مخرج GeoTIFF (غير مفعّل هنا)');
+      setText('#exportOutputNote', canEstimate ? 'التقدير شغال · القص والتصدير يحتاجان محرك المعالجة الخلفي' : 'التقدير غير متاح على هذا المحرك');
+      setText('#downloadButtonLabel', 'التنزيل غير متاح');
+      setText('#capProcessing', 'تقدير المساحة والحجم');
+      setText('#capOutput', 'معاينة + تقدير');
+      setText('#wbEngine', 'Earth Search · Public COG · Cloudflare Pages');
+      setText('#jobsKicker', 'BACKEND ONLY');
+      setText('#jobsEmpty', 'مدير التنزيلات يحتاج محرك المعالجة الخلفي (Rasterio/GDAL). البحث والمعاينة والتقدير شغالين هنا.');
+      setText('#wbDisclaimer', 'تنويه تشغيلي: هذه النسخة تعرض البحث في Sentinel‑2 L2A من مجموعة COG العامة عبر Earth Search، مع معاينة المزود وتقدير مساحة وحجم المخرج. قص المرئيات وتصدير GeoTIFF يحتاج محرك المعالجة الخلفي (Rasterio/GDAL) وغير مفعّل على هذه النسخة. Sentinel‑1 وLandsat وCopernicus Data Space في الخطة ولم تُفعّل. سرعة الخدمة وتوفر الأرشيف تابعان للمزود الخارجي.');
+      const note = $('#downloadBlockedNote');
+      if (note) {
+        note.hidden = false;
+        note.textContent = 'تنزيل GeoTIFF غير متاح على هذه النسخة: محرك المعالجة (Rasterio/GDAL) غير موصول. البحث والمعاينة والتقدير شغالين.';
+      }
+      renderJobs();
+    }
+    toggleDownloadEnabled();
+    return canClip;
+  }
+
   function toggleDownloadEnabled() {
     const ready = Boolean(state.aoi && state.selectedScene && selectedBands().length);
-    $('#startDownload').disabled = !ready;
+    const button = $('#startDownload');
+    const blocked = !state.canClip;
+    button.disabled = blocked || !ready;
+    button.setAttribute('aria-disabled', String(blocked || !ready));
+    if (blocked) {
+      button.title = 'التنزيل يحتاج محرك المعالجة الخلفي (Rasterio/GDAL) وغير مفعّل على هذه النسخة.';
+    } else {
+      button.removeAttribute('title');
+    }
   }
 
   function renderJobs() {
     const jobs = [...state.jobs.values()].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     $('#jobsCount').textContent = `${jobs.length} مهام`;
     if (!jobs.length) {
-      $('#jobsList').innerHTML = '<div class="jobs-empty">كل شيء جاهز. أي ملف تبدأ تنزيله هيظهر هنا.</div>';
+      $('#jobsList').innerHTML = state.canClip
+        ? '<div class="jobs-empty">كل شيء جاهز. أي ملف تبدأ تنزيله هيظهر هنا.</div>'
+        : '<div class="jobs-empty">مدير التنزيلات يحتاج محرك المعالجة الخلفي (Rasterio/GDAL). البحث والمعاينة والتقدير شغالين هنا.</div>';
       return;
     }
     $('#jobsList').innerHTML = jobs.map(job => {
@@ -310,6 +376,10 @@
   }
 
   async function startDownload() {
+    if (!state.canClip) {
+      showError('التنزيل غير متاح على هذه النسخة: محرك المعالجة (Rasterio/GDAL) غير موصول. البحث والمعاينة والتقدير شغالين.');
+      return;
+    }
     if (!state.selectedScene || !state.aoi) return;
     const bandKeys = selectedBands();
     if (!bandKeys.length) return showError('اختار Band واحدًا على الأقل.');
@@ -431,6 +501,13 @@
     initDates();
     bindControls();
     initMap();
+    let capabilities = null;
+    try {
+      capabilities = await api('/capabilities');
+    } catch {
+      capabilities = null;
+    }
+    applyCapabilities(capabilities);
     await loadExistingJobs();
     try {
       await api('/health');
@@ -440,6 +517,9 @@
       showError('واجهة العمل جاهزة، لكن محرك المعالجة غير متصل. شغّل backend على المنفذ 8000 أو اضبط عنوانه في إعدادات النشر.');
     }
   }
+
+  // Exposed so the enabled-capability state can be exercised against the same code path.
+  window.__gsApplyCapabilities = applyCapabilities;
 
   document.addEventListener('DOMContentLoaded', boot);
 })();
