@@ -212,3 +212,14 @@ if (filtersBackdrop) filtersBackdrop.addEventListener('click', () => setFilters(
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setFilters(false); });
 
 getCatalog().catch(err => { console.error(err); $('#resultsLabel').textContent = 'تعذر تحميل الكتالوج'; });
+
+/* fluid layout: switch the filter column to the sheet when it no longer fits beside the grid */
+const filterLayoutEl = document.querySelector('.filter-layout');
+function updateCompact() {
+  if (!filterLayoutEl) return;
+  document.body.classList.toggle('compact', filterLayoutEl.clientWidth < 840);
+}
+updateCompact();
+if (window.ResizeObserver && filterLayoutEl) new ResizeObserver(updateCompact).observe(filterLayoutEl);
+window.addEventListener('resize', updateCompact);
+window.addEventListener('orientationchange', updateCompact);
