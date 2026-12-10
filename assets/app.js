@@ -97,6 +97,8 @@ function render() {
     badge.textContent = count;
     $('#filtersToggle')?.classList.toggle('has-active', count > 0);
   }
+  const applyCount = $('#applyCount');
+  if (applyCount) applyCount.textContent = items.length;
   $('#resultsLabel').innerHTML = `عرض <b>${items.length}</b> من ${catalog.length} مصدر`;
   $('#favCount').textContent = favorites.size;
   $('#sourceGrid').classList.toggle('list-view', viewMode === 'list');
@@ -204,6 +206,8 @@ function setFilters(open) {
 }
 if (filtersToggle) filtersToggle.addEventListener('click', () => setFilters(!filtersPanel.classList.contains('is-open')));
 if (filtersClose) filtersClose.addEventListener('click', () => setFilters(false));
+const filtersApply = $('#filtersApply');
+if (filtersApply) filtersApply.addEventListener('click', () => setFilters(false));
 if (filtersBackdrop) filtersBackdrop.addEventListener('click', () => setFilters(false));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setFilters(false); });
 
