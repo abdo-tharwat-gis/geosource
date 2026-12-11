@@ -38,6 +38,28 @@
     return [x, y];
   }
 
+  function utmInverse(x, y, zone, south) {
+    const a = 6378137.0, f = 1 / 298.257223563, e2 = f * (2 - f), ep2 = e2 / (1 - e2), k0 = 0.9996;
+    const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+    const x2 = x - 500000;
+    const M = (south ? y - 10000000 : y) / k0;
+    const mu = M / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256));
+    const phi1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu)
+      + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu)
+      + (151 * e1 ** 3 / 96) * Math.sin(6 * mu);
+    const sinP = Math.sin(phi1), cosP = Math.cos(phi1), tanP = Math.tan(phi1);
+    const N1 = a / Math.sqrt(1 - e2 * sinP ** 2);
+    const T1 = tanP ** 2, C1 = ep2 * cosP ** 2;
+    const R1 = a * (1 - e2) / Math.pow(1 - e2 * sinP ** 2, 1.5);
+    const D = x2 / (N1 * k0);
+    const lat = phi1 - (N1 * tanP / R1) * (D ** 2 / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 ** 2 - 9 * ep2) * D ** 4 / 24
+      + (61 + 90 * T1 + 298 * C1 + 45 * T1 ** 2 - 252 * ep2 - 3 * C1 ** 2) * D ** 6 / 720);
+    const lon0 = ((zone - 1) * 6 - 180 + 3) * Math.PI / 180;
+    const lon = lon0 + (D - (1 + 2 * T1 + C1) * D ** 3 / 6
+      + (5 - 2 * C1 + 28 * T1 - 3 * C1 ** 2 + 8 * ep2 + 24 * T1 ** 2) * D ** 5 / 120) / cosP;
+    return [lon * 180 / Math.PI, lat * 180 / Math.PI];
+  }
+
   function aoiCoords(geometry) {
     const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat();
     return rings.flat();
@@ -69,17 +91,18 @@
   }
 
   // ---- minimal little-endian GeoTIFF writer (uncompressed, chunky) ----
-  function writeGeoTiff({ width, height, bands, sampleFormat, originX, originY, pixelScaleX, pixelScaleY, epsg }) {
+  function writeGeoTiff({ width, height, bands, sampleFormat, originX, originY, pixelScaleX, pixelScaleY, epsg, compressedBytes }) {
     const bandCount = bands.length;
     const bytesPerSample = sampleFormat === 3 ? 4 : sampleFormat === 2 ? 2 : sampleFormat === 8 ? 1 : 2;
-    const pixelBytes = width * height * bandCount * bytesPerSample;
+    const rawPixelBytes = width * height * bandCount * bytesPerSample;
+    const pixelBytes = compressedBytes ? compressedBytes.length : rawPixelBytes;
     const entries = [];
     const extra = []; // {tag, data:Uint8Array} appended after pixel data region
     const typeSize = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 11: 4, 12: 8, 16: 8 };
 
     // Header: 8 bytes; IFD written first, then extras, then pixels.
     // We place: header(8) + IFD + values + pixel data.
-    const numEntries = 14;
+    const numEntries = 15;
     const ifdSize = 2 + numEntries * 12 + 4;
     let cursor = 8 + ifdSize;
 
@@ -122,12 +145,13 @@
     push(256, 4, [width]);
     push(257, 4, [height]);
     push(258, 3, bits);
-    push(259, 3, [1]);
+    push(259, 3, [compressedBytes ? 8 : 1]);
     push(262, 3, [1]);
     push(277, 3, [bandCount]);
     push(278, 4, [height]);
     push(279, 4, [pixelBytes]);
     push(284, 3, [1]);
+    push(317, 3, [1]);
     push(339, 3, sampleFmts);
     push(33550, 12, [pixelScaleX, pixelScaleY, 0]);
     push(33922, 12, [0, 0, 0, originX, originY, 0]);
@@ -160,6 +184,10 @@
     dv.setUint32(p, 0, true);
     extra.forEach((x) => out.set(x.data, x.offset));
 
+    if (compressedBytes) {
+      out.set(compressedBytes, pixelOffset);
+      return out;
+    }
     // Interleave pixels
     let q = pixelOffset;
     const planeLen = width * height;
@@ -175,12 +203,17 @@
     return out;
   }
 
-  async function clipScene({ item, geometry, bandKeys, resolution, onProgress }) {
+  async function clipScene({ item, geometry, bandKeys, resolution, outputEpsg, onProgress }) {
     const GeoTIFF = await loadLibrary();
     const { zone, hemisphere } = zoneFor(geometry);
-    const epsg = Number(`${hemisphere}${String(zone).padStart(2, '0')}`);
-    const aoi = aoiBoundsUtm(geometry, zone);
-    const aoiRingUtm = aoiCoords(geometry).map(([lon, lat]) => utmForward(lon, lat, zone));
+    const autoEpsg = Number(`${hemisphere}${String(zone).padStart(2, '0')}`);
+    const wanted = Number(outputEpsg);
+    const epsg = Number.isFinite(wanted) && wanted >= 32601 && wanted <= 32760 ? wanted : autoEpsg;
+    const targetZone = epsg % 100;
+    const targetSouth = epsg >= 32700;
+    const reproject = targetZone !== zone;
+    const aoi = aoiBoundsUtm(geometry, targetZone);
+    const aoiRingUtm = aoiCoords(geometry).map(([lon, lat]) => utmForward(lon, lat, targetZone));
 
     const outWidth = Math.max(1, Math.ceil((aoi.maxX - aoi.minX) / resolution));
     const outHeight = Math.max(1, Math.ceil((aoi.maxY - aoi.minY) / resolution));
@@ -222,14 +255,20 @@
       const out = new Uint16Array(outWidth * outHeight);
       for (let j = 0; j < outHeight; j += 1) {
         const mapY = aoi.maxY - (j + 0.5) * resolution;
-        const sj = Math.floor((mapY - srcOriginY) / srcResY);
-        if (sj < sy0 || sj >= sy1) continue;
-        const rowBase = (sj - sy0) * srcW;
+        const rowBase0 = j * outWidth;
         for (let i = 0; i < outWidth; i += 1) {
           const mapX = aoi.minX + (i + 0.5) * resolution;
-          const si = Math.floor((mapX - srcOriginX) / srcResX);
+          let srcX = mapX, srcY = mapY;
+          if (reproject) {
+            const ll = utmInverse(mapX, mapY, targetZone, targetSouth);
+            const p2 = utmForward(ll[0], ll[1], zone);
+            srcX = p2[0]; srcY = p2[1];
+          }
+          const sj = Math.floor((srcY - srcOriginY) / srcResY);
+          if (sj < sy0 || sj >= sy1) continue;
+          const si = Math.floor((srcX - srcOriginX) / srcResX);
           if (si < sx0 || si >= sx1) continue;
-          out[j * outWidth + i] = raster[rowBase + (si - sx0)] || 0;
+          out[rowBase0 + i] = raster[(sj - sy0) * srcW + (si - sx0)] || 0;
         }
       }
       // mask pixels outside the drawn polygon
@@ -245,11 +284,27 @@
       planes.push(out);
     }
 
-    if (onProgress) onProgress(88, 'كتابة ملف GeoTIFF');
+    if (onProgress) onProgress(86, 'ضغط البيانات (Deflate)');
+    // interleave then deflate with the browser's own zlib (TIFF Compression=8)
+    const interleaved = new Uint8Array(outWidth * outHeight * planes.length * 2);
+    const idv = new DataView(interleaved.buffer);
+    let q = 0;
+    for (let i = 0; i < outWidth * outHeight; i += 1) {
+      for (let b = 0; b < planes.length; b += 1) { idv.setUint16(q, planes[b][i] || 0, true); q += 2; }
+    }
+    let compressed = null;
+    if (typeof CompressionStream === 'function') {
+      try {
+        const stream = new Blob([interleaved]).stream().pipeThrough(new CompressionStream('deflate'));
+        compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+      } catch { compressed = null; }
+    }
+    if (onProgress) onProgress(92, 'كتابة ملف GeoTIFF');
     const bytes = writeGeoTiff({
       width: outWidth, height: outHeight, bands: planes, sampleFormat: 1,
       originX: aoi.minX, originY: aoi.maxY,
       pixelScaleX: resolution, pixelScaleY: resolution, epsg,
+      compressedBytes: compressed,
     });
     if (onProgress) onProgress(100, 'الملف جاهز');
     return {
@@ -259,6 +314,8 @@
       bounds: [aoi.minX, aoi.minY, aoi.maxX, aoi.maxY],
       pixelSize: resolution,
       bands: bandsMeta.map((b) => b.key),
+      compressed: Boolean(compressed),
+      rawBytes: outWidth * outHeight * planes.length * 2,
     };
   }
 
@@ -277,5 +334,5 @@
     };
   }
 
-  window.GeoSourceClip = { clipScene, verify, loadLibrary, utmForward };
+  window.GeoSourceClip = { clipScene, verify, loadLibrary, utmForward, utmInverse, _writeGeoTiff: writeGeoTiff };
 })();

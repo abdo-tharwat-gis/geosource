@@ -320,7 +320,7 @@
       setText('#exportPanelKicker', 'AOI CLIP & EXPORT · IN BROWSER');
       setText('#exportOutputTitle', 'GeoTIFF واحد متعدد الباندات');
       setText('#exportOutputNote', state.clientClip
-        ? 'القص والكتابة في المتصفح مباشرة · إسقاط UTM · بلا سيرفر'
+        ? 'القص والكتابة والضغط (Deflate) في المتصفح · إسقاط UTM · بلا سيرفر'
         : 'قص على منطقة الدراسة · إعادة إسقاط · ضغط Deflate · يبدأ التنزيل تلقائيًا بعد المعالجة');
       setText('#downloadButtonLabel', 'نزّل GeoTIFF');
       setText('#capProcessing', 'AOI mask + Reprojection');
@@ -416,6 +416,7 @@
         geometry: state.aoi,
         bandKeys,
         resolution: Number($('#outputResolution').value || 10),
+        outputEpsg: (() => { const v = $('#outputCrs') ? $('#outputCrs').value : 'AUTO_UTM'; return v && v !== 'AUTO_UTM' ? Number(String(v).replace('EPSG:', '')) : null; })(),
         onProgress: (pct, stage) => {
           setLabel(`${stage} · ${pct}%`);
           $('#exportEstimate').innerHTML = `<span>◌</span> ${escapeHtml(stage)} · ${pct}%`;
@@ -425,7 +426,7 @@
       const filename = `${state.selectedScene.id}_AOI_${result.pixelSize}m_${result.bands.join('-')}.tif`;
       triggerDownload(result.blob, filename);
       window.__gsLastClip = { filename, bytes: result.bytes, check, bounds: result.bounds, pixelSize: result.pixelSize };
-      $('#exportEstimate').innerHTML = `<span>⌁</span> <b>${escapeHtml(filename)}</b> · ${check.width}×${check.height} بكسل · ${result.pixelSize} م · EPSG:${check.epsg} · ${(check.bytes / 1048576).toFixed(2)} MB · نزل من المتصفح`;
+      $('#exportEstimate').innerHTML = `<span>⌁</span> <b>${escapeHtml(filename)}</b> · ${check.width}×${check.height} بكسل · ${result.pixelSize} م · EPSG:${check.epsg} · ${(check.bytes / 1048576).toFixed(2)} MB${result.compressed ? ' · Deflate' : ''} · نزل من المتصفح`;
       setLabel('نزّل GeoTIFF');
     } catch (error) {
       showError(error.message || 'تعذر إنشاء ملف GeoTIFF.');
