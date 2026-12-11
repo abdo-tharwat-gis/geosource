@@ -211,9 +211,10 @@
     const epsg = Number.isFinite(wanted) && wanted >= 32601 && wanted <= 32760 ? wanted : autoEpsg;
     const targetZone = epsg % 100;
     const targetSouth = epsg >= 32700;
-    const reproject = targetZone !== zone;
     const aoi = aoiBoundsUtm(geometry, targetZone);
     const aoiRingUtm = aoiCoords(geometry).map(([lon, lat]) => utmForward(lon, lat, targetZone));
+    // the source COGs are in their own UTM zone; the window must be found there
+    let srcZone = null, srcSouth = false, srcBounds = null, reproject = false;
 
     const outWidth = Math.max(1, Math.ceil((aoi.maxX - aoi.minX) / resolution));
     const outHeight = Math.max(1, Math.ceil((aoi.maxY - aoi.minY) / resolution));
@@ -237,12 +238,21 @@
       const srcWidth = image.getWidth(), srcHeight = image.getHeight();
       const scaleX = Math.abs(srcResX), scaleY = Math.abs(srcResY);
       if (!firstScale) firstScale = [scaleX, scaleY];
+      if (srcZone === null) {
+        const geoKeys = image.getGeoKeys ? image.getGeoKeys() : {};
+        const code = Number(geoKeys.ProjectedCSTypeGeoKey || 0);
+        srcZone = (code >= 32601 && code <= 32760) ? code % 100 : zone;
+        srcSouth = code >= 32700;
+        srcBounds = aoiBoundsUtm(geometry, srcZone);
+        reproject = srcZone !== targetZone;
+      }
+      const box = srcBounds;
 
       // source pixel window covering the AOI
-      let sx0 = Math.floor((aoi.minX - srcOriginX) / srcResX);
-      let sx1 = Math.ceil((aoi.maxX - srcOriginX) / srcResX);
-      let sy0 = Math.floor((aoi.maxY - srcOriginY) / srcResY); // srcResY negative
-      let sy1 = Math.ceil((aoi.minY - srcOriginY) / srcResY);
+      let sx0 = Math.floor((box.minX - srcOriginX) / srcResX);
+      let sx1 = Math.ceil((box.maxX - srcOriginX) / srcResX);
+      let sy0 = Math.floor((box.maxY - srcOriginY) / srcResY); // srcResY negative
+      let sy1 = Math.ceil((box.minY - srcOriginY) / srcResY);
       sx0 = Math.max(0, sx0); sy0 = Math.max(0, sy0);
       sx1 = Math.min(srcWidth, sx1); sy1 = Math.min(srcHeight, sy1);
       if (sx1 <= sx0 || sy1 <= sy0) throw new Error('منطقة الدراسة خارج نطاق هذا المشهد.');
@@ -261,7 +271,7 @@
           let srcX = mapX, srcY = mapY;
           if (reproject) {
             const ll = utmInverse(mapX, mapY, targetZone, targetSouth);
-            const p2 = utmForward(ll[0], ll[1], zone);
+            const p2 = utmForward(ll[0], ll[1], srcZone);
             srcX = p2[0]; srcY = p2[1];
           }
           const sj = Math.floor((srcY - srcOriginY) / srcResY);
