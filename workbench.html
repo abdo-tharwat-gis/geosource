@@ -91,6 +91,7 @@
           <div id="selectedScene" hidden>
             <div class="selected-scene-bar"><div><small>المشهد المختار</small><b id="selectedSceneName">—</b><span id="selectedSceneMeta">—</span></div><button id="unselectScene" class="text-button">تغيير المشهد</button></div>
             <div class="band-head"><div><b>اختار الباندات</b><small>كل Band هيكون قناة مستقلة في ملف GeoTIFF متعدد القنوات</small></div><div class="band-actions"><button id="selectRecommended" class="text-button">تركيب RGB + NIR</button><button id="selectAllBands" class="text-button">الكل</button></div></div>
+            <div id="sourceLinks" class="source-links"></div>
             <div id="bandsGrid" class="bands-grid"></div>
             <div class="wb-output-grid">
               <div class="wb-field"><label for="outputResolution">دقة الإخراج (متر)</label><select id="outputResolution"><option value="10">10 m · عالية</option><option value="20">20 m · متوسطة</option><option value="60">60 m · واسعة</option></select><small class="field-hint">كل الباندات ستُعاد معايرتها إلى شبكة الدقة المختارة. SCL يستخدم nearest.</small></div>
@@ -116,6 +117,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+  <script src="assets/geotiff-clip.js" defer></script>
   <script src="assets/workbench.js" defer></script>
 </body>
 </html>

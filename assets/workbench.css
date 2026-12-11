@@ -9,3 +9,14 @@
 body[data-clipping="disabled"] #startDownload{opacity:.55;cursor:not-allowed;border-style:dashed}
 body[data-clipping="disabled"] .export-actions small{color:#8ea2b7}
 body[data-clipping="disabled"] .wb-jobs-panel .jobs-empty{color:#8ea2b7}
+
+/* direct provider download links */
+.source-links{margin:14px 0 4px;padding:12px;border:1px solid rgba(85,223,193,.22);border-radius:10px;background:rgba(85,223,193,.05)}
+.source-links-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.source-links-head b{font-size:12px;color:#e9f4f8}
+.source-links-head small{font-size:10px;color:#8ea2b7}
+.source-links-grid{display:flex;flex-wrap:wrap;gap:6px}
+.source-link{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(157,184,211,.25);border-radius:7px;color:#cfe6ef;font-size:10px;text-decoration:none;direction:ltr}
+.source-link span{color:#55dfc1}
+.source-link:hover{border-color:#55dfc1;color:#fff}
+.source-link-primary{border-color:rgba(85,223,193,.45);background:rgba(85,223,193,.1);color:#dffefa}

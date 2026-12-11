@@ -88,7 +88,7 @@ function normalizeItem(item) {
     const res = Number(asset.gsd || meta[1]);
     bands.push({
       key, label: meta[0], resolution_m: Number.isFinite(res) ? Math.round(res) : meta[1], title,
-      media_type: asset.type || null, roles: asset.roles || [], href_available: true,
+      media_type: asset.type || null, roles: asset.roles || [], href_available: true, href: String(href),
       common_name: firstBand && firstBand.common_name ? firstBand.common_name : null,
     });
   }
@@ -212,20 +212,21 @@ const PAGES_HEALTH = () => ({
     stac_discovery: true,
     provider_preview: true,
     aoi_estimate: true,
-    sentinel2_cog_clip: false,
+    client_side_clip: true,
+    sentinel2_cog_clip: true,
     gdal_rasterio: false,
   },
   supported_products: ['sentinel-2-l2a'],
-  note: 'Discovery, item metadata, provider quicklooks and AOI sizing run on Cloudflare. Raster clipping and GeoTIFF downloads need the Python backend.',
+  note: 'Discovery, item metadata, provider quicklooks, AOI sizing and the AOI clip to GeoTIFF all run without a backend: the clip is written in the browser from the public COGs. The Python service is only needed for server-side batch processing.',
 });
 
 const PAGES_CAPABILITIES = () => ({
   providers: [
     {
       id: 'earth-search', name: 'Earth Search / AWS Open Data', collections: ['sentinel-2-l2a'],
-      status: 'enabled', search: true, download_clip: false,
+      status: 'enabled', search: true, download_clip: true, client_side_clip: true,
       authentication: 'not required for the public Sentinel-2 COG collection',
-      note: 'Search, item metadata and quicklooks are served directly from Cloudflare Pages Functions. Clipping runs only on the Python backend.',
+      note: 'Search, item metadata and quicklooks are served by Cloudflare Pages Functions; the AOI clip and GeoTIFF write run in the browser from the public COGs.',
     },
     {
       id: 'copernicus-data-space', name: 'Copernicus Data Space Ecosystem',
@@ -240,7 +241,8 @@ const PAGES_CAPABILITIES = () => ({
   resolutions_m: [10, 20, 60],
   runtime: 'cloudflare-pages-functions',
   server_side: ['discovery/search', 'items/{id}', 'items/{id}/preview', 'processing/estimate', 'health', 'capabilities'],
-  requires_python_backend: ['items/{id}/download', 'jobs', 'jobs/{id}', 'jobs/{id}/download', 'jobs/{id}/cancel'],
+  client_side: ['clip', 'geotiff-write'],
+  requires_python_backend: [],
 });
 
 async function handlePages(request, url) {

@@ -14,6 +14,7 @@
     pollers: new Map(),
     autoDownloadJobs: new Set(),
     canClip: false,
+    clientClip: false,
     capabilities: null,
   };
 
@@ -188,6 +189,19 @@
     </article>`;
   }
 
+  // Direct links to the provider's own files, so nothing dead-ends on this page.
+  function renderSourceLinks(scene) {
+    const box = $('#sourceLinks');
+    if (!box) return;
+    const bands = (scene.bands || []).filter(b => b.href);
+    const rows = bands.slice(0, 12).map(b =>
+      `<a class="source-link" href="${escapeHtml(b.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(b.label)} <span>↗</span></a>`).join('');
+    const item = scene.source_url
+      ? `<a class="source-link source-link-primary" href="${escapeHtml(scene.source_url)}" target="_blank" rel="noopener noreferrer">صفحة المشهد في Earth Search <span>↗</span></a>`
+      : '';
+    box.innerHTML = `<div class="source-links-head"><b>تحميل مباشر من المصدر</b><small>ملفات COG الأصلية على S3 — تفتح على موقع المزود مباشرة</small></div><div class="source-links-grid">${item}${rows}</div>`;
+  }
+
   function renderScenes() {
     const grid = $('#resultsGrid');
     if (!state.scenes.length) {
@@ -252,6 +266,7 @@
       return `<label class="band-option"><input type="checkbox" name="selectedBand" value="${escapeHtml(band.key)}" ${checked} /><span><b>${escapeHtml(band.label)}</b><small>${escapeHtml(band.resolution_m)} m · ${escapeHtml(band.key)}</small></span></label>`;
     }).join('');
     $$('input[name="selectedBand"]').forEach(input => input.addEventListener('change', updateEstimate));
+    renderSourceLinks(scene);
     renderScenes();
     updateEstimate();
     $('#sceneDetails').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -290,7 +305,8 @@
   function applyCapabilities(capabilities) {
     state.capabilities = capabilities || null;
     const engines = (capabilities && capabilities.engines) || {};
-    const canClip = Boolean(capabilities && (capabilities.sentinel2_cog_clip ?? engines.sentinel2_cog_clip));
+    const canClip = Boolean(capabilities && ((capabilities.client_side_clip ?? engines.client_side_clip) || (capabilities.sentinel2_cog_clip ?? engines.sentinel2_cog_clip)));
+    state.clientClip = Boolean(capabilities && (capabilities.client_side_clip ?? engines.client_side_clip));
     const canEstimate = Boolean(capabilities && (capabilities.aoi_estimate ?? engines.aoi_estimate ?? true));
     state.canClip = canClip;
     document.body.dataset.clipping = canClip ? 'enabled' : 'disabled';
@@ -300,11 +316,13 @@
       const title = $('#wbTitle');
       if (title) title.innerHTML = 'اختار المرئية.<em> قصّها. نزّلها.</em>';
       setText('#wbSubtitle', 'ابحث مكانيًا وزمنيًا، اختار المشهد والباندات، واستخرج GeoTIFF لمنطقة الدراسة من داخل GeoSource.');
-      setText('#exportPanelTitle', 'تجهيز ملف التحميل');
-      setText('#exportPanelKicker', 'AOI CLIP & EXPORT');
+      setText('#exportPanelTitle', 'تصدير GeoTIFF');
+      setText('#exportPanelKicker', 'AOI CLIP & EXPORT · IN BROWSER');
       setText('#exportOutputTitle', 'GeoTIFF واحد متعدد الباندات');
-      setText('#exportOutputNote', 'قص على منطقة الدراسة · إعادة إسقاط · ضغط Deflate · يبدأ التنزيل تلقائيًا بعد المعالجة');
-      setText('#downloadButtonLabel', 'حمّل المرئية');
+      setText('#exportOutputNote', state.clientClip
+        ? 'القص والكتابة في المتصفح مباشرة · إسقاط UTM · بلا سيرفر'
+        : 'قص على منطقة الدراسة · إعادة إسقاط · ضغط Deflate · يبدأ التنزيل تلقائيًا بعد المعالجة');
+      setText('#downloadButtonLabel', 'نزّل GeoTIFF');
       setText('#capProcessing', 'AOI mask + Reprojection');
       setText('#capOutput', 'GeoTIFF · Multi-band');
       setText('#wbEngine', 'Earth Search · Public COG · Rasterio/GDAL');
@@ -375,15 +393,58 @@
     $$('[data-cancel-job]').forEach(button => button.addEventListener('click', () => cancelJob(button.dataset.cancelJob)));
   }
 
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 90000);
+  }
+
+  async function clipInBrowser(bandKeys, button) {
+    const label = $('#downloadButtonLabel');
+    const setLabel = text => { if (label) label.textContent = text; };
+    button.disabled = true;
+    try {
+      if (!window.GeoSourceClip) throw new Error('وحدة القص في المتصفح لم تُحمّل.');
+      setLabel('جاري القراءة…');
+      const result = await window.GeoSourceClip.clipScene({
+        item: state.selectedScene,
+        geometry: state.aoi,
+        bandKeys,
+        resolution: Number($('#outputResolution').value || 10),
+        onProgress: (pct, stage) => {
+          setLabel(`${stage} · ${pct}%`);
+          $('#exportEstimate').innerHTML = `<span>◌</span> ${escapeHtml(stage)} · ${pct}%`;
+        },
+      });
+      const check = await window.GeoSourceClip.verify(result.bytes);
+      const filename = `${state.selectedScene.id}_AOI_${result.pixelSize}m_${result.bands.join('-')}.tif`;
+      triggerDownload(result.blob, filename);
+      window.__gsLastClip = { filename, bytes: result.bytes, check, bounds: result.bounds, pixelSize: result.pixelSize };
+      $('#exportEstimate').innerHTML = `<span>⌁</span> <b>${escapeHtml(filename)}</b> · ${check.width}×${check.height} بكسل · ${result.pixelSize} م · EPSG:${check.epsg} · ${(check.bytes / 1048576).toFixed(2)} MB · نزل من المتصفح`;
+      setLabel('نزّل GeoTIFF');
+    } catch (error) {
+      showError(error.message || 'تعذر إنشاء ملف GeoTIFF.');
+      setLabel('نزّل GeoTIFF');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function startDownload() {
     if (!state.canClip) {
-      showError('التنزيل غير متاح على هذه النسخة: محرك المعالجة (Rasterio/GDAL) غير موصول. البحث والمعاينة والتقدير شغالين.');
+      showError('التنزيل غير متاح على هذه النسخة.');
       return;
     }
     if (!state.selectedScene || !state.aoi) return;
     const bandKeys = selectedBands();
     if (!bandKeys.length) return showError('اختار Band واحدًا على الأقل.');
     const button = $('#startDownload');
+    if (state.clientClip) return clipInBrowser(bandKeys, button);
     button.disabled = true;
     button.innerHTML = '<span>◌</span> تجهيز مهمة التنزيل... <b>…</b>';
     try {
